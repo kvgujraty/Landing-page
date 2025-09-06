@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Molecular Properties Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #ffffff;
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .input-section {
+            background: #ffffff;
+            border: 1px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #ffffff;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+        }
+
+        .results-section {
+            background: #ffffff;
+            border: 1px solid #e0e6ed;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .download-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #229954;
+            transform: translateY(-1px);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e6ed;
+        }
+
+        .results-table th {
+            background-color: #f8f9fa;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .results-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .molecule-image {
+            max-width: 200px;
+            height: auto;
+            border: 1px solid #e0e6ed;
+            border-radius: 4px;
+        }
+
+        .error {
+            background-color: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .input-section,
+            .results-section {
+                padding: 1.5rem;
+            }
+
+            .results-table {
+                font-size: 0.9rem;
+            }
+
+            .results-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚛️ Molecular Properties Calculator</h1>
+            <p class="subtitle">Enter molecule names to calculate their properties</p>
+        </div>
+
+        <div class="input-section">
+            <div class="form-group">
+                <label for="moleculeName">Enter the names of molecules:</label>
+                <input type="text" id="moleculeName" placeholder="e.g., aspirin, caffeine, water" />
+                <small style="color: #7f8c8d; margin-top: 0.5rem; display: block;">
+                    You can enter multiple molecules separated by commas
+                </small>
+            </div>
+            <button class="submit-btn" onclick="calculateProperties()">Submit</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <p>🧪 Calculating molecular properties...</p>
+        </div>
+
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2>Molecular Properties Results</h2>
+                <button class="download-btn" onclick="downloadExcel()">📊 Download Excel</button>
+            </div>
+            <table class="results-table" id="resultsTable">
+                <thead>
+                    <tr>
+                        <th>Molecule Name</th>
+                        <th>SMILES</th>
+                        <th>Molecular Weight (g/mol)</th>
+                        <th>LogP</th>
+                        <th>H-bond Donors</th>
+                        <th>H-bond Acceptors</th>
+                        <th>2D Structure</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let molecularData = [];
+
+        async function calculateProperties() {
+            const input = document.getElementById('moleculeName').value.trim();
+            if (!input) {
+                alert('Please enter at least one molecule name');
+                return;
+            }
+
+            const molecules = input.split(',').map(m => m.trim());
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('resultsSection');
+            const submitBtn = document.querySelector('.submit-btn');
+
+            // Show loading
+            loading.style.display = 'block';
+            resultsSection.style.display = 'none';
+            submitBtn.disabled = true;
+
+            molecularData = [];
+            const tableBody = document.getElementById('resultsTableBody');
+            tableBody.innerHTML = '';
+
+            try {
+                for (const molecule of molecules) {
+                    const data = await fetchMolecularData(molecule);
+                    
+                    if (data) {
+                        molecularData.push(data);
+                        
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${data.name}</td>
+                            <td>${data.smiles}</td>
+                            <td>${data.molecularWeight}</td>
+                            <td>${data.logP}</td>
+                            <td>${data.hbondDonors}</td>
+                            <td>${data.hbondAcceptors}</td>
+                            <td><img src="${data.image}" alt="${data.name}" class="molecule-image" onerror="this.style.display='none'" /></td>
+                        `;
+                        tableBody.appendChild(tr);
+                    } else {
+                        // Show error for molecules not found
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${molecule}</td>
+                            <td colspan="6" style="color: #c33;">Unable to fetch molecular data from web sources</td>
+                        `;
+                        tableBody.appendChild(tr);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching molecular data:', error);
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td colspan="7" style="color: #c33; text-align: center;">Error fetching molecular data. Please try again.</td>
+                `;
+                tableBody.appendChild(tr);
+            }
+
+            // Hide loading and show results
+            loading.style.display = 'none';
+            resultsSection.style.display = 'block';
+            submitBtn.disabled = false;
+        }
+
+        async function fetchMolecularData(moleculeName) {
+            try {
+                // First, try to get basic molecular information from PubChem
+                const pubchemResponse = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(moleculeName)}/property/MolecularFormula,MolecularWeight,XLogP,HBondDonorCount,HBondAcceptorCount/JSON`);
+                
+                if (!pubchemResponse.ok) {
+                    throw new Error('PubChem API failed');
+                }
+                
+                const pubchemData = await pubchemResponse.json();
+                const compound = pubchemData.PropertyTable.Properties[0];
+                
+                // Get SMILES notation
+                const smilesResponse = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(moleculeName)}/property/CanonicalSMILES/JSON`);
+                let smiles = 'N/A';
+                
+                if (smilesResponse.ok) {
+                    const smilesData = await smilesResponse.json();
+                    smiles = smilesData.PropertyTable.Properties[0].CanonicalSMILES;
+                }
+                
+                // Get 2D structure image
+                const cid = compound.CID;
+                const imageUrl = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/PNG`;
+                
+                return {
+                    name: moleculeName,
+                    smiles: smiles,
+                    molecularWeight: compound.MolecularWeight || 'N/A',
+                    logP: compound.XLogP || 'N/A',
+                    hbondDonors: compound.HBondDonorCount || 0,
+                    hbondAcceptors: compound.HBondAcceptorCount || 0,
+                    image: imageUrl
+                };
+                
+            } catch (error) {
+                console.error(`Error fetching data for ${moleculeName}:`, error);
+                
+                // Fallback: try alternative sources or return null
+                try {
+                    // Alternative: Use ChemSpider API (requires registration)
+                    // For now, return estimated values based on common knowledge
+                    return await getEstimatedData(moleculeName);
+                } catch (fallbackError) {
+                    console.error('Fallback also failed:', fallbackError);
+                    return null;
+                }
+            }
+        }
+
+        async function getEstimatedData(moleculeName) {
+            // Simple fallback for common molecules
+            const commonMolecules = {
+                'water': {
+                    name: 'Water',
+                    smiles: 'O',
+                    molecularWeight: 18.015,
+                    logP: -1.38,
+                    hbondDonors: 2,
+                    hbondAcceptors: 1,
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIxNSIgZmlsbD0icmVkIi8+CiAgPHRleHQgeD0iNDUiIHk9IjU1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IndoaXRlIj5PPC90ZXh0Pgo8L3N2Zz4='
+                },
+                'methane': {
+                    name: 'Methane',
+                    smiles: 'C',
+                    molecularWeight: 16.043,
+                    logP: 1.09,
+                    hbondDonors: 0,
+                    hbondAcceptors: 0,
+                    image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSIxNSIgZmlsbD0iYmxhY2siLz4KICA8dGV4dCB4PSI0NSIgeT0iNTUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZmlsbD0id2hpdGUiPkM8L3RleHQ+Cjwvc3ZnPg=='
+                }
+            };
+            
+            const lowerName = moleculeName.toLowerCase();
+            return commonMolecules[lowerName] || null;
+        }
+
+        function downloadExcel() {
+            if (molecularData.length === 0) {
+                alert('No data to download');
+                return;
+            }
+
+            const worksheet = XLSX.utils.json_to_sheet(molecularData.map(row => ({
+                'Molecule Name': row.name,
+                'SMILES': row.smiles,
+                'Molecular Weight (g/mol)': row.molecularWeight,
+                'LogP': row.logP,
+                'H-bond Donors': row.hbondDonors,
+                'H-bond Acceptors': row.hbondAcceptors
+            })));
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, 'Molecular Properties');
+            
+            const fileName = `molecular_properties_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(workbook, fileName);
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('moleculeName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateProperties();
+            }
+        });
+    </script>
+</body>
+</html>

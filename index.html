@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #ffffff;
+            color: #2c3e50;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .option-card {
+            background: #ffffff;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            padding: 2.5rem 2rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .option-card:hover::before {
+            opacity: 1;
+        }
+
+        .option-title {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+
+        .option-description {
+            font-size: 1rem;
+            color: #7f8c8d;
+            line-height: 1.5;
+        }
+
+        .icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #3498db;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .option-card {
+                padding: 2rem 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Research Portal</h1>
+        
+        <div class="options-grid">
+            <div class="option-card" onclick="handleClick('molecular')">
+                <div class="icon">⚛️</div>
+                <div class="option-title">Molecular Properties</div>
+                <div class="option-description">
+                    Explore and analyze molecular structures, properties, and characteristics
+                </div>
+            </div>
+
+            <div class="option-card" onclick="handleClick('patents')">
+                <div class="icon">📜</div>
+                <div class="option-title">Web Search for Patents</div>
+                <div class="option-description">
+                    Search through patent databases and intellectual property records
+                </div>
+            </div>
+
+            <div class="option-card" onclick="handleClick('publications')">
+                <div class="icon">📚</div>
+                <div class="option-title">Web Search for Publications</div>
+                <div class="option-description">
+                    Find academic papers, research articles, and scientific publications
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function handleClick(section) {
+            // Add click animation
+            event.currentTarget.style.transform = 'translateY(-2px) scale(0.98)';
+            setTimeout(() => {
+                event.currentTarget.style.transform = 'translateY(-2px)';
+            }, 150);
+
+            // Handle the click based on section
+            switch(section) {
+                case 'molecular':
+                    window.open('molecular-properties.html', '_blank');
+                    break;
+                case 'patents':
+                    window.open('patents-search.html', '_blank');
+                    break;
+                case 'publications':
+                    window.open('publications-search.html', '_blank');
+                    break;
+            }
+        }
+
+        // Add subtle entrance animation
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 200 * (index + 1));
+            });
+        });
+    </script>
+</body>
+</html>
